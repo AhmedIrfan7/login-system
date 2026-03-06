@@ -16,6 +16,14 @@ app.use(session({
 
 mongoose.connect('mongodb://127.0.0.1:27017/studentDB');
 
+function checkAuth(req, res, next) {
+    if (req.session.user) {
+        next();
+    } else {
+        res.send("Access denied");
+    }
+}
+
 app.post('/register', async function(req, res) {
     const username = req.body.username;
     const password = req.body.password;
@@ -38,6 +46,16 @@ app.post('/login', async function(req, res) {
     }
     
     res.send(message);
+});
+
+app.get('/dashboard', checkAuth, function(req, res) {
+    res.send("Welcome " + req.session.user);
+});
+
+app.get('/logout', function(req, res) {
+    req.session.destroy(function() {
+        res.send("Logout successful");
+    });
 });
 
 app.listen(3000, function() {
